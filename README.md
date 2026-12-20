@@ -149,6 +149,7 @@ La variante con `secrets.h` va caricata e verificata sulla scheda: la separazion
 ```text
 fatme-jukebox-86/
 ├── README.md
+├── LICENSE
 ├── .gitignore
 ├── docs/
 │   └── schema-concettuale.svg
@@ -166,4 +167,8 @@ Il file locale `secrets.h` non fa parte del repository.
 - [BESTAR BPT-14X — datasheet](https://ormix.lv/en/catalog/showpdf/name/0f11f020ce7612aa8d92685aa56c2ac0.PDF)
 - [MDN — politiche di autoplay audio](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)
 
-La licenza del codice è da definire prima di eventuali riutilizzi o redistribuzioni da parte di terzi.
+## Licenza
+
+Il codice e la documentazione originali del progetto sono distribuiti con la [licenza MIT](LICENSE). È possibile utilizzarli, modificarli e ridistribuirli conservando le note di copyright e di licenza, senza garanzia.
+
+I marchi, le stazioni radio e i contenuti audio di terzi non sono coperti dalla licenza del progetto.
