@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="titolo descrizione">
+  <title id="titolo">FATME Jukebox 86 — schema concettuale, versione 2.1</title>
+  <desc id="descrizione">Disco e contatto cornetta comunicano con ESP32-C3, che pilota il buzzer. Il C3 e il browser comunicano tramite router domestico. Il browser riceve il flusso audio dalle webradio via Internet senza passare per il C3.</desc>
+  <defs>
+    <marker id="blu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#326ca8"/></marker>
+    <marker id="verde" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#477a5b"/></marker>
+    <marker id="ambra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#b77928"/></marker>
+    <marker id="grigio" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#73736b"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1120" height="760" rx="18" fill="#f7f5ef"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="34" y="49" font-size="32" fill="#26372c" font-weight="bold">FATME Jukebox 86</text>
+    <text x="35" y="76" font-size="17" fill="#5b655b">Schema concettuale • ESP32-C3, webradio e buzzer • V2.1</text>
+    <rect x="34" y="107" width="473" height="563" rx="18" fill="#eee7d9" stroke="#b09a76" stroke-width="2"/>
+    <text x="57" y="137" font-size="18" font-weight="bold" fill="#594a33">TELEFONO SIP FATME E65</text>
+
+    <g>
+      <rect x="57" y="154" width="200" height="96" rx="11" fill="#fffdf8" stroke="#b09a76"/>
+      <circle cx="92" cy="199" r="26" fill="#d8c6a9" stroke="#9e8a68" stroke-width="2"/>
+      <g fill="#76654b">
+        <circle cx="111" cy="194" r="4.3"/><circle cx="108" cy="184" r="4.3"/>
+        <circle cx="98" cy="179" r="4.3"/><circle cx="87" cy="179" r="4.3"/>
+        <circle cx="77" cy="186" r="4.3"/><circle cx="73" cy="197" r="4.3"/>
+        <circle cx="76" cy="209" r="4.3"/><circle cx="86" cy="218" r="4.3"/>
+        <circle cx="98" cy="218" r="4.3"/><circle cx="109" cy="210" r="4.3"/>
+      </g>
+      <circle cx="92" cy="199" r="7" fill="#b19c77"/>
+      <text x="128" y="186" font-size="15" font-weight="bold" fill="#3c372c">Disco</text>
+      <text x="128" y="207" font-size="15" font-weight="bold" fill="#3c372c">combinatore</text>
+      <text x="128" y="228" font-size="12" fill="#6a665b">Impulsi 1–10</text>
+      <rect x="283" y="154" width="200" height="96" rx="11" fill="#fffdf8" stroke="#b09a76"/>
+      <g stroke="#76654b" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M300 202H312 M339 202H351 M312 202L339 192"/>
+        <circle cx="312" cy="202" r="2"/><circle cx="339" cy="202" r="2"/>
+      </g>
+      <text x="363" y="186" font-size="15" font-weight="bold" fill="#3c372c">Contatto</text>
+      <text x="363" y="207" font-size="15" font-weight="bold" fill="#3c372c">cornetta</text>
+      <text x="363" y="228" font-size="12" fill="#6a665b">Sollevata / giù</text>
+    </g>
+    <g fill="none" stroke="#477a5b" stroke-width="2.6" marker-end="url(#verde)">
+      <path d="M157 250V297"/><path d="M383 250V297"/>
+    </g>
+    <g font-size="13" fill="#477a5b" font-weight="bold">
+      <text x="165" y="278">GPIO 4 + GND</text>
+      <text x="375" y="278" text-anchor="end">GPIO 5 + GND</text>
+    </g>
+
+    <rect x="57" y="300" width="426" height="134" rx="12" fill="#294237" stroke="#315847" stroke-width="2"/>
+    <g fill="#eaf0e7">
+      <text x="78" y="329" font-size="21" font-weight="bold">ESP32-C3 Super Mini</text>
+      <text x="78" y="355" font-size="15">Decoder del disco e gestione cornetta</text>
+      <text x="78" y="378" font-size="15">Web server HTTP • HTML / CSS / JS</text>
+      <text x="78" y="401" font-size="15" fill="#b6dbbb">API /api/state • Segnali acustici</text>
+    </g>
+    <rect x="437" y="321" width="30" height="30" rx="4" fill="none" stroke="#b6dbbb" stroke-width="1.5"/>
+    <path d="M445 328h14v14h-14z M433 328h4 M433 336h4 M433 344h4 M467 328h4 M467 336h4 M467 344h4" fill="none" stroke="#b6dbbb"/>
+
+    <path d="M155 497V438" stroke="#73736b" stroke-width="2.5" marker-end="url(#grigio)" fill="none"/>
+    <text x="163" y="466" fill="#64645c" font-size="13">5 V USB</text>
+    <path d="M383 434V497" stroke="#477a5b" stroke-width="2.6" marker-end="url(#verde)" fill="none"/>
+    <text x="374" y="467" fill="#477a5b" font-size="13" font-weight="bold" text-anchor="end">GPIO 6 + GND</text>
+
+    <rect x="57" y="500" width="200" height="112" rx="11" fill="#fffdf8" stroke="#b09a76"/>
+    <rect x="75" y="525" width="32" height="22" rx="5" fill="#d4d7d1" stroke="#82877f"/>
+    <rect x="82" y="533" width="18" height="6" rx="3" fill="#727870"/>
+    <text x="121" y="531" font-size="16" font-weight="bold" fill="#353a31">USB-C</text>
+    <text x="121" y="552" font-size="13" fill="#666c61">Alimentazione</text>
+    <text x="121" y="573" font-size="13" fill="#666c61">5 V</text>
+
+    <rect x="283" y="500" width="200" height="112" rx="11" fill="#fffdf8" stroke="#477a5b" stroke-width="1.6"/>
+    <circle cx="311" cy="543" r="19" fill="#344139"/>
+    <circle cx="311" cy="543" r="4" fill="#d7ded3"/>
+    <path d="M330 534Q342 543 330 552 M336 529Q354 543 336 557" stroke="#477a5b" fill="none" stroke-width="1.7" stroke-linecap="round"/>
+    <text x="355" y="529" font-size="15" font-weight="bold" fill="#353a31">Buzzer</text>
+    <text x="355" y="549" font-size="13" font-weight="bold" fill="#353a31">BPT-14X</text>
+    <text x="355" y="569" font-size="12" fill="#666c61">Beep locali</text>
+    <text x="303" y="594" font-size="12" fill="#666c61">Avvio • cornetta • cifre</text>
+
+    <text x="57" y="640" font-size="13" fill="#696356">Linea telefonica, suoneria originale e capsule audio scollegate</text>
+    <text x="57" y="655" font-size="12" fill="#696356">Tutti i contatti utilizzati sono isolati dalla linea telefonica.</text>
+
+    <rect x="858" y="154" width="228" height="99" rx="13" fill="#fff4df" stroke="#bd8a43" stroke-width="1.8"/>
+    <g stroke="#b77928" stroke-width="1.9" fill="none">
+      <circle cx="885" cy="185" r="16"/><ellipse cx="885" cy="185" rx="7" ry="16"/>
+      <path d="M869 185H901 M873 175H897 M873 195H897"/>
+    </g>
+    <text x="910" y="183" font-size="16" font-weight="bold" fill="#61441b">INTERNET</text>
+    <text x="875" y="217" font-size="15" font-weight="bold" fill="#61441b">Server delle webradio</text>
+    <text x="875" y="237" font-size="13" fill="#7d674b">Flussi audio HTTPS</text>
+
+    <rect x="616" y="300" width="226" height="134" rx="12" fill="#edf4fb" stroke="#6291ba" stroke-width="1.8"/>
+    <g stroke="#326ca8" stroke-width="2" fill="none" stroke-linecap="round">
+      <path d="M702 331Q729 309 756 331 M710 339Q729 323 748 339 M718 347Q729 337 740 347"/>
+      <circle cx="729" cy="353" r="2" fill="#326ca8"/>
+    </g>
+    <text x="729" y="382" font-size="17" font-weight="bold" text-anchor="middle" fill="#25476a">ROUTER DOMESTICO</text>
+    <text x="729" y="404" font-size="13" text-anchor="middle" fill="#49647c">Rete locale + Internet</text>
+    <path d="M483 367H613" stroke="#326ca8" stroke-width="2.8" fill="none" marker-start="url(#blu)" marker-end="url(#blu)"/>
+    <text x="550" y="350" text-anchor="middle" font-size="13" font-weight="bold" fill="#326ca8">HTTP locale</text>
+    <text x="550" y="390" text-anchor="middle" font-size="12" fill="#326ca8">Wi-Fi 2,4 GHz</text>
+    <path d="M972 253V365H845" stroke="#b77928" stroke-width="2.8" fill="none" marker-end="url(#ambra)"/>
+    <text x="952" y="349" text-anchor="end" font-size="13" fill="#96601d">Streaming</text>
+    <path d="M664 434V500" stroke="#326ca8" stroke-width="2.8" fill="none" marker-start="url(#blu)" marker-end="url(#blu)"/>
+    <text x="673" y="461" font-size="12" fill="#326ca8">Pagina e stato</text>
+    <text x="673" y="479" font-size="12" fill="#326ca8">HTTP / JSON</text>
+    <path d="M803 434V474H985V500" stroke="#b77928" stroke-width="2.8" fill="none" marker-end="url(#ambra)"/>
+    <text x="883" y="464" font-size="13" font-weight="bold" fill="#96601d">Audio diretto</text>
+    <rect x="616" y="502" width="470" height="161" rx="13" fill="#ecf1ec" stroke="#73917c" stroke-width="1.8"/>
+    <text x="635" y="529" font-size="18" font-weight="bold" fill="#294237">SMARTPHONE / TABLET / PC</text>
+    <rect x="636" y="544" width="251" height="98" rx="9" fill="#282d25" stroke="#556456" stroke-width="1.5"/>
+    <text x="651" y="568" font-family="Georgia, serif" font-size="21" fill="#e5b771">FATME 86</text>
+    <text x="651" y="586" font-size="11" fill="#d5dacd">JUKEBOX • Underground 80s</text>
+    <g font-size="12" text-anchor="middle" font-weight="bold">
+      <rect x="651" y="602" width="18" height="22" rx="3" fill="#e5b771"/><text x="660" y="617" fill="#211e16">1</text>
+      <g fill="#434a3c">
+        <rect x="673" y="602" width="18" height="22" rx="3"/><rect x="695" y="602" width="18" height="22" rx="3"/>
+        <rect x="717" y="602" width="18" height="22" rx="3"/><rect x="739" y="602" width="18" height="22" rx="3"/>
+        <rect x="761" y="602" width="18" height="22" rx="3"/><rect x="783" y="602" width="18" height="22" rx="3"/>
+        <rect x="805" y="602" width="18" height="22" rx="3"/><rect x="827" y="602" width="18" height="22" rx="3"/>
+        <rect x="849" y="602" width="18" height="22" rx="3"/>
+      </g>
+      <g fill="#e9ece5">
+        <text x="682" y="617">2</text><text x="704" y="617">3</text><text x="726" y="617">4</text>
+        <text x="748" y="617">5</text><text x="770" y="617">6</text><text x="792" y="617">7</text>
+        <text x="814" y="617">8</text><text x="836" y="617">9</text><text x="858" y="617">0</text>
+      </g>
+    </g>
+    <g fill="#b77928" stroke="#b77928" stroke-width="2.4" stroke-linecap="round">
+      <path d="M933 569H950L969 552V601L950 584H933Z" stroke="none"/>
+      <path d="M976 563Q991 576 976 590 M983 557Q1007 576 983 596" fill="none"/>
+    </g>
+    <text x="986" y="618" font-size="13" font-weight="bold" text-anchor="middle" fill="#61441b">Audio dal browser</text>
+    <text x="986" y="636" font-size="12" text-anchor="middle" fill="#6a665b">Il C3 non decodifica l'audio</text>
+
+    <line x1="34" y1="706" x2="1086" y2="706" stroke="#dbd6ca"/>
+    <g font-size="14" fill="#39433a">
+      <line x1="39" y1="731" x2="69" y2="731" stroke="#477a5b" stroke-width="3"/><text x="78" y="735">Contatti e buzzer (GPIO)</text>
+      <line x1="330" y1="731" x2="360" y2="731" stroke="#326ca8" stroke-width="3"/><text x="369" y="735">Rete locale e comandi</text>
+      <line x1="629" y1="731" x2="659" y2="731" stroke="#b77928" stroke-width="3"/><text x="668" y="735">Flusso audio</text>
+      <line x1="883" y1="731" x2="913" y2="731" stroke="#73736b" stroke-width="3"/><text x="922" y="735">Alimentazione</text>
+    </g>
+  </g>
+</svg>
