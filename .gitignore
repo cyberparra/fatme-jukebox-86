@@ -1,0 +1,16 @@
+# Credenziali e configurazioni locali (mai in repository)
+secrets.h
+.env
+.env.*
+# Output di compilazione: possono contenere credenziali
+build/
+.pio/
+*.bin
+*.elf
+*.hex
+*.map
+*.uf2
+# File dell'editor e del sistema operativo
+.vscode/
+.DS_Store
+Thumbs.db
