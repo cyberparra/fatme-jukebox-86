@@ -4,8 +4,9 @@
 #include <WebServer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <freertos/queue.h>
 
-// FATME Jukebox 86 - V2.1: radio web riprodotte dal browser + buzzer BPT-14X attivo.
+// FATME Jukebox 86 - V2.2: radio web + buzzer BPT-14X con notifiche Wi-Fi in Morse.
 // Disco (contatto normalmente chiuso) GPIO4-GND; forcella GPIO5-GND.
 // Usare solo i contatti isolati dalla linea telefonica e dalla suoneria.
 // Configurazione privata: copiare secrets.example.h in secrets.h e
@@ -29,12 +30,19 @@ const bool BEEP_AVVIO = true;
 const bool BEEP_SOLLEVATA = true;
 const bool BEEP_CIFRA = true;
 const bool BEEP_RIAGGANCIO = true;
+const bool BEEP_WIFI_CONNESSO = true;  // C: -.-.
+const bool BEEP_WIFI_PERSO = true;     // S: ...
+const uint32_t TIMEOUT_WIFI_MS = 25000;
+const uint32_t INTERVALLO_WIFI_MS = 250;
 const uint32_t DEBOUNCE_DISCO = 5;
 const uint32_t DEBOUNCE_FORCELLA = 30;
 const uint32_t FINE_CIFRA = 300;
 
 WebServer server(80);
 bool modalitaAP = false;
+// Il monitor rimane attivo solo se l'avvio in modalita STA e' riuscito.
+bool monitorReteDomestica = false;
+bool reteConnessa = false;
 
 struct Stato {
   bool sollevata = false;
@@ -138,46 +146,69 @@ private:
 
 Decoder decoder;
 
-// Gestione non bloccante del buzzer attivo.
-// Solo il task di lettura usa questo oggetto dopo la sua inizializzazione.
+// Un solo task pilota il GPIO, anche se gli eventi provengono dal loop.
+// La coda FIFO impedisce che una cifra o la cornetta interrompano il Morse.
+enum class SegnaleBuzzer : uint8_t {
+  Sollevata, Cifra, Riaggancio, WifiConnesso, WifiPerso
+};
+
 class Buzzer {
 public:
-  void begin() {
+  bool begin() {
     pinMode(PIN_BUZZER, OUTPUT);
     digitalWrite(PIN_BUZZER, LOW);
+    coda = xQueueCreate(16, sizeof(SegnaleBuzzer));
+    return coda != nullptr;
   }
 
-  void avvia(uint32_t ora, uint8_t numero, uint16_t durataON, uint16_t durataOFF) {
-    // Un nuovo evento sostituisce un eventuale segnale precedente.
-    impulsiRimasti = numero;
-    onMs = durataON;
-    offMs = durataOFF;
-    acceso = numero > 0;
-    inizioFase = ora;
-    digitalWrite(PIN_BUZZER, acceso ? HIGH : LOW);
+  bool accoda(SegnaleBuzzer segnale) {
+    // Mai attendere: il task deve poter leggere gli impulsi del disco.
+    return coda && xQueueSend(coda, &segnale, 0) == pdPASS;
   }
 
   void tick(uint32_t ora) {
-    if (impulsiRimasti == 0) return;
-    if (acceso && ora - inizioFase >= onMs) {
-      acceso = false;
-      impulsiRimasti--;
-      inizioFase = ora;
-      digitalWrite(PIN_BUZZER, LOW);
-    } else if (!acceso && ora - inizioFase >= offMs) {
-      acceso = true;
-      inizioFase = ora;
-      digitalWrite(PIN_BUZZER, HIGH);
+    if (durate && ora - inizioFase >= durate[fase]) {
+      ++fase;
+      if (fase == numeroFasi) {
+        durate = nullptr;
+        digitalWrite(PIN_BUZZER, LOW);
+      } else {
+        inizioFase = ora;
+        digitalWrite(PIN_BUZZER, (fase % 2 == 0) ? HIGH : LOW);
+      }
     }
+    if (durate || !coda) return;
+    SegnaleBuzzer prossimo;
+    if (xQueueReceive(coda, &prossimo, 0) == pdPASS)
+      avvia(ora, prossimo);
   }
 
 private:
-  bool acceso = false;
-  uint8_t impulsiRimasti = 0;
-  uint16_t onMs = 0, offMs = 0;
+  QueueHandle_t coda = nullptr;
+  const uint16_t* durate = nullptr;
+  uint8_t fase = 0, numeroFasi = 0;
   uint32_t inizioFase = 0;
-};
 
+  void avvia(uint32_t ora, SegnaleBuzzer segnale) {
+    // Fasi alternate ON/OFF. L'ultima fase OFF separa due notifiche.
+    static const uint16_t sollevata[] = {100, 100, 100, 360};
+    static const uint16_t cifra[] = {60, 360};
+    static const uint16_t riaggancio[] = {180, 360};
+    // Morse: punto 120 ms, linea 360 ms, spazi interni 120 ms.
+    static const uint16_t connesso[] = {360, 120, 120, 120, 360, 120, 120, 360};
+    static const uint16_t perso[] = {120, 120, 120, 120, 120, 360};
+    switch (segnale) {
+      case SegnaleBuzzer::Sollevata:    durate = sollevata;  numeroFasi = 4; break;
+      case SegnaleBuzzer::Cifra:       durate = cifra;      numeroFasi = 2; break;
+      case SegnaleBuzzer::Riaggancio:  durate = riaggancio; numeroFasi = 2; break;
+      case SegnaleBuzzer::WifiConnesso: durate = connesso;  numeroFasi = 8; break;
+      case SegnaleBuzzer::WifiPerso:    durate = perso;     numeroFasi = 6; break;
+    }
+    fase = 0;
+    inizioFase = ora;
+    digitalWrite(PIN_BUZZER, HIGH);
+  }
+};
 Buzzer buzzer;
 
 void letturaContatti(void*) {
@@ -194,13 +225,11 @@ void letturaContatti(void*) {
 
       if (decoder.stato.sollevata != eraSollevata) {
         if (decoder.stato.sollevata && BEEP_SOLLEVATA)
-          buzzer.avvia(ora, 2, 100, 100);
+          buzzer.accoda(SegnaleBuzzer::Sollevata);
         else if (!decoder.stato.sollevata && BEEP_RIAGGANCIO)
-          buzzer.avvia(ora, 1, 180, 0);
-        else
-          buzzer.avvia(ora, 0, 0, 0);
+          buzzer.accoda(SegnaleBuzzer::Riaggancio);
       } else if (BEEP_CIFRA && decoder.stato.totaleCifre != totalePrima) {
-        buzzer.avvia(ora, 1, 60, 0);
+        buzzer.accoda(SegnaleBuzzer::Cifra);
       }
     }
     buzzer.tick(ora);
@@ -371,6 +400,14 @@ aggiorna();
 </body></html>
 )FATMEWEB";
 
+void segnalaRete(bool connessa) {
+  Serial.println(connessa ? "Wi-Fi connesso (C -.-.)" : "Wi-Fi non connesso (S ...)");
+  if ((connessa && BEEP_WIFI_CONNESSO) || (!connessa && BEEP_WIFI_PERSO)) {
+    if (!buzzer.accoda(connessa ? SegnaleBuzzer::WifiConnesso : SegnaleBuzzer::WifiPerso))
+      Serial.println("Coda buzzer piena: notifica Wi-Fi non riprodotta.");
+  }
+}
+
 bool avviaRete() {
   if (WIFI_SSID[0] != '\0') {
     WiFi.mode(WIFI_STA);
@@ -385,15 +422,25 @@ bool avviaRete() {
     if (!potenzaOK) Serial.println("Attenzione: impostazione TX non confermata.");
     Serial.print("Connessione alla rete domestica");
     uint32_t inizio = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - inizio < 25000) {
+    while (WiFi.status() != WL_CONNECTED && millis() - inizio < TIMEOUT_WIFI_MS) {
       delay(250);
       Serial.print(".");
     }
     Serial.println();
-    if (WiFi.status() == WL_CONNECTED) return true;
+    if (WiFi.status() == WL_CONNECTED) {
+      monitorReteDomestica = true;
+      reteConnessa = true;
+      WiFi.setAutoReconnect(true);
+      segnalaRete(true);
+      return true;
+    }
     Serial.println("Rete domestica non disponibile.");
+    WiFi.setAutoReconnect(false);
     WiFi.disconnect();
   }
+  // Il fallback AP non equivale a una connessione al router.
+  // Segnala S anche se l'AP parte o se manca una rete domestica configurata.
+  segnalaRete(false);
   // Mai avviare un access point aperto o con una password pubblica di default.
   const size_t lunghezzaPassword = strlen(AP_PASSWORD);
   if (lunghezzaPassword < 8 || lunghezzaPassword > 63) {
@@ -424,8 +471,19 @@ void stampaIndirizzo() {
   }
 }
 
+void aggiornaRete(uint32_t ora) {
+  static uint32_t ultimaVerifica = 0;
+  if (!monitorReteDomestica || ora - ultimaVerifica < INTERVALLO_WIFI_MS) return;
+  ultimaVerifica = ora;
+  const bool connessa = WiFi.status() == WL_CONNECTED;
+  if (connessa == reteConnessa) return;
+  reteConnessa = connessa;
+  segnalaRete(connessa);
+  if (connessa) stampaIndirizzo();  // L'IP potrebbe essere cambiato.
+}
+
 void setup() {
-  buzzer.begin();
+  const bool codaBuzzerOK = buzzer.begin();
   // Beep una sola volta all'accensione/reset, prima di rete e lettura disco.
   if (BEEP_AVVIO) {
     digitalWrite(PIN_BUZZER, HIGH);
@@ -434,6 +492,7 @@ void setup() {
   }
   Serial.begin(115200);
   delay(1500);
+  if (!codaBuzzerOK) Serial.println("Attenzione: coda buzzer non disponibile.");
   pinMode(PIN_DISCO, INPUT_PULLUP);
   pinMode(PIN_FORCELLA, INPUT_PULLUP);
 
@@ -445,7 +504,7 @@ void setup() {
     for (;;) delay(1000);
   }
 
-  Serial.println("FATME Jukebox 86 - Radio V2.1 + buzzer");
+  Serial.println("FATME Jukebox 86 - Radio V2.2 + Morse Wi-Fi");
   bool reteOK = avviaRete();
   if (!reteOK) Serial.println("Rete non disponibile. Controlla secrets.h e riavvia.");
 
@@ -472,6 +531,7 @@ void setup() {
 }
 
 void loop() {
+  aggiornaRete(millis());
   server.handleClient();
   static Stato precedente;
   static bool primaLettura = true;

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="titolo descrizione">
-  <title id="titolo">FATME Jukebox 86 — schema concettuale, versione 2.1</title>
-  <desc id="descrizione">Disco e contatto cornetta comunicano con ESP32-C3, che pilota il buzzer. Il C3 e il browser comunicano tramite router domestico. Il browser riceve il flusso audio dalle webradio via Internet senza passare per il C3.</desc>
+  <title id="titolo">FATME Jukebox 86 — schema concettuale, versione 2.2</title>
+  <desc id="descrizione">Disco e contatto cornetta comunicano con ESP32-C3, che pilota il buzzer per gli eventi locali e lo stato Wi-Fi in Morse. Il C3 e il browser comunicano tramite router domestico. Il browser riceve il flusso audio dalle webradio via Internet senza passare per il C3.</desc>
   <defs>
     <marker id="blu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#326ca8"/></marker>
     <marker id="verde" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#477a5b"/></marker>
@@ -10,7 +10,7 @@
   <rect x="0" y="0" width="1120" height="760" rx="18" fill="#f7f5ef"/>
   <g font-family="Arial, Helvetica, sans-serif">
     <text x="34" y="49" font-size="32" fill="#26372c" font-weight="bold">FATME Jukebox 86</text>
-    <text x="35" y="76" font-size="17" fill="#5b655b">Schema concettuale • ESP32-C3, webradio e buzzer • V2.1</text>
+    <text x="35" y="76" font-size="17" fill="#5b655b">Schema concettuale • ESP32-C3, webradio e buzzer • V2.2</text>
     <rect x="34" y="107" width="473" height="563" rx="18" fill="#eee7d9" stroke="#b09a76" stroke-width="2"/>
     <text x="57" y="137" font-size="18" font-weight="bold" fill="#594a33">TELEFONO SIP FATME E65</text>
 
@@ -73,7 +73,7 @@
     <path d="M330 534Q342 543 330 552 M336 529Q354 543 336 557" stroke="#477a5b" fill="none" stroke-width="1.7" stroke-linecap="round"/>
     <text x="355" y="529" font-size="15" font-weight="bold" fill="#353a31">Buzzer</text>
     <text x="355" y="549" font-size="13" font-weight="bold" fill="#353a31">BPT-14X</text>
-    <text x="355" y="569" font-size="12" fill="#666c61">Beep locali</text>
+    <text x="355" y="569" font-size="12" fill="#666c61">Beep + Morse C/S</text>
     <text x="303" y="594" font-size="12" fill="#666c61">Avvio • cornetta • cifre</text>
 
     <text x="57" y="640" font-size="13" fill="#696356">Linea telefonica, suoneria originale e capsule audio scollegate</text>

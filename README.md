@@ -2,7 +2,7 @@
 
 Un vecchio telefono SIP FATME E65 trasformato in un jukebox Wi-Fi, conservando il disco combinatore e il meccanismo della cornetta. Il progetto usa una **ESP32-C3 Super Mini** e un buzzer attivo BPT-14X. Le webradio si ascoltano dallo smartphone o dal PC, senza utilizzare l'altoparlante della cornetta.
 
-**Versione: 2.1** — prototipo funzionante su hardware reale; la variante pubblicabile separa le credenziali Wi-Fi dal sorgente.
+**Versione: 2.2 (in prova)** — aggiunge notifiche Wi-Fi in codice Morse al prototipo 2.1. La variante pubblicabile separa le credenziali Wi-Fi dal sorgente; questa versione richiede ancora una prova sul C3 reale.
 
 ## Come funziona
 
@@ -11,7 +11,7 @@ Un vecchio telefono SIP FATME E65 trasformato in un jukebox Wi-Fi, conservando i
 - Sollevare la cornetta per abilitare il disco.
 - Comporre un numero da **1 a 9** per selezionare una webradio.
 - Comporre **0** oppure riagganciare per interrompere la riproduzione.
-- Il buzzer conferma gli eventi locali, anche senza browser aperto.
+- Il buzzer conferma gli eventi locali e lo stato della connessione Wi-Fi, anche senza browser aperto.
 - La pagina web è ospitata sul C3. Il browser interroga l'endpoint locale `/api/state` circa ogni 350 ms a richiesta completata.
 - Lo smartphone o il PC scarica direttamente il flusso audio da Internet. Il C3 non decodifica l'audio.
 
@@ -122,8 +122,20 @@ Le stazioni si modificano nell'array JavaScript `stations` incorporato nello ske
 | Cornetta sollevata | Due beep da 100 ms, intervallo 100 ms |
 | Cifra riconosciuta | Un beep da 60 ms |
 | Cornetta appoggiata | Un beep da 180 ms |
+| Connessione Wi-Fi riuscita / ripristinata | C (`-.-.`): lungo, corto, lungo, corto |
+| Perdita Wi-Fi / timeout iniziale (25 s) | S (`...`): tre beep corti |
 
-Le quattro opzioni `BEEP_AVVIO`, `BEEP_SOLLEVATA`, `BEEP_CIFRA` e `BEEP_RIAGGANCIO` si possono disattivare impostandole a `false`. I segnali durante l'uso sono gestiti senza ritardi bloccanti nel task di lettura dei contatti. Il breve beep iniziale viene emesso prima dell'inizializzazione.
+I segnali Morse usano un punto da 120 ms, una linea da 360 ms e pause interne da 120 ms. Gli eventi sono accodati in ordine di arrivo, separati da 360 ms di silenzio: non si interrompono tra loro e non bloccano la lettura del disco. Il beep iniziale resta indipendente, prima dell'inizializzazione.
+
+I sei segnali si possono disabilitare singolarmente con `BEEP_AVVIO`, `BEEP_SOLLEVATA`, `BEEP_CIFRA`, `BEEP_RIAGGANCIO`, `BEEP_WIFI_CONNESSO` e `BEEP_WIFI_PERSO`.
+
+### Notifiche Wi-Fi
+
+- All'avvio, il C3 tenta la connessione alla rete domestica per un massimo di 25 secondi. Il Morse **C** indica l'avvenuta connessione al router; il Morse **S** indica il timeout o la mancanza di una rete configurata.
+- Dopo una connessione riuscita, lo stato viene controllato circa ogni 250 ms e la riconnessione automatica è abilitata. Il Morse **S** suona solo quando la connessione risulta persa; quando torna, suona **C**. Il buzzer non ripete l'avviso finché lo stato non cambia.
+- Se il primo tentativo fallisce, rimane il comportamento originale: access point di ripiego se configurato, altrimenti Wi-Fi spento. Anche se l'AP si avvia, suona **S** (non è una connessione al router); riavviare il C3 per riprovare la rete domestica.
+- Il Morse segnala la connessione Wi-Fi del C3, non la disponibilità di Internet o dello streaming radio.
+- La coda è limitata a 16 eventi; in caso di sovraccarico un segnale può essere scartato senza bloccare il disco.
 
 ## Risoluzione problemi
 
@@ -138,11 +150,12 @@ Le quattro opzioni `BEEP_AVVIO`, `BEEP_SOLLEVATA`, `BEEP_CIFRA` e `BEEP_RIAGGANC
 - [x] Lettura disco e cornetta, test su Arduino UNO R4 WiFi e migrazione a ESP32-C3.
 - [x] Web server, connessione alla LAN e nove webradio funzionanti sul prototipo.
 - [x] Buzzer con conferma evento e beep di accensione.
+- [ ] Notifiche Wi-Fi C/S in Morse (V2.2: da verificare su hardware).
 - [x] Separazione credenziali e documentazione per la pubblicazione.
 - [ ] Configurazione delle stazioni dalla pagina web e memoria persistente.
 - [ ] Eventuale recupero del suono della campanella meccanica mediante un circuito dedicato o azionamento a bassa tensione.
 
-La variante con `secrets.h` va caricata e verificata sulla scheda: la separazione delle credenziali non cambia il decoder, il player o i segnali acustici.
+La variante con `secrets.h` e le notifiche Morse V2.2 va caricata e verificata sulla scheda. Il decoder e il player restano invariati.
 
 ## Struttura del repository
 
